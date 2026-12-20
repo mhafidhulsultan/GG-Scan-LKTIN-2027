@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GG-Scan — Analisis Gula & Garam 1 Kemasan Utuh (Nutri-Level BPOM)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            med: {
+              primary: '#0F766E',
+              primaryHover: '#115E59',
+              mint: '#CCFBF1',
+              bg: '#F8FAFC',
+              surface: '#FFFFFF',
+              border: '#E2E8F0',
+              text: '#0F172A',
+              muted: '#475569',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E2E8F0;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animated horizontal OCR laser scan line */
+    @keyframes scanLaser {
+      0% { top: 8%; opacity: 0.25; }
+      15% { opacity: 1; }
+      50% { top: 88%; opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 8%; opacity: 0.25; }
+    }
+    .animate-scan-laser {
+      animation: scanLaser 2.1s ease-in-out infinite;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#CCFBF1] selection:text-[#0F766E] md:py-6">
+
+  <!-- Responsive Mobile-First App Container -->
+  <div id="app-shell" class="w-full max-w-[430px] mx-auto min-h-screen md:min-h-[820px] bg-[#F8FAFC] md:rounded-[28px] md:shadow-2xl md:border md:border-[#CBD5E1] relative flex flex-col overflow-hidden">
+
+    <!-- Sticky Top Header -->
+    <header id="top-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h8M12 8v8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-extrabold text-base text-[#0F172A] leading-none tracking-tight">GG-Scan</h1>
+          <p class="text-[10px] font-medium text-[#475569] mt-0.5 truncate">Gula & Garam • Nutri-Level BPOM</p>
+        </div>
+      </div>
+
+      <!-- Active Clinical Profile Pill -->
+      <button onclick="openProfileModal()" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] border border-teal-200 transition-colors active:scale-95">
+        <span class="w-2 h-2 rounded-full bg-[#0F766E]"></span>
+        <span id="header-profile-label" class="text-[11px] font-bold">P04: Komorbid</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Dynamic View Area -->
+    <main id="main-content" class="flex-1 pb-24 overflow-y-auto"></main>
+
+    <!-- Bottom Navigation Bar (4 Tabs) -->
+    <nav id="bottom-nav" class="fixed md:sticky bottom-0 left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] px-2 py-2 z-30">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="text-[10px] font-semibold">Beranda</span>
+        </button>
+
+        <button onclick="navigate('scan')" data-nav="scan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10" />
+          </svg>
+          <span class="text-[10px] font-semibold">Pindai</span>
+        </button>
+
+        <button onclick="navigate('compare')" data-nav="compare" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span class="text-[10px] font-semibold">Bandingkan</span>
+        </button>
+
+        <button onclick="navigate('dictionary')" data-nav="dictionary" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="text-[10px] font-semibold">Kamus</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Clinical Profile Selector Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#E2E8F0] max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-[#0F172A]">Pilih Profil Klinis</h3>
+            <p class="text-xs text-[#475569]">Menyesuaikan batas harian & peringatan obat rutin</p>
+          </div>
+          <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#475569] hover:text-[#0F172A]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="profile-modal-list" class="space-y-2.5"></div>
+
+        <!-- Diuretic Toggle (Shown for P02 & P04) -->
+        <div id="diuretic-toggle-box" class="mt-4 p-3.5 rounded-2xl bg-[#FEF3C7]/60 border border-amber-200">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="diuretic-checkbox" type="checkbox" onchange="toggleDiuretic(this.checked)" class="mt-0.5 w-4 h-4 rounded accent-[#0F766E]" />
+            <div>
+              <div class="text-xs font-bold text-[#0F172A]">Mengonsumsi Obat Diuretik (Furosemid / HCT)</div>
+              <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Aktifkan untuk peringatan khusus interaksi garam tinggi terhadap obat pelancar kencing.</p>
+            </div>
+          </label>
+        </div>
+
+        <button onclick="closeProfileModal()" class="mt-4 w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-display font-bold text-sm transition-colors">
+          Terapkan Profil
+        </button>
+      </div>
+    </div>
+
+    <!-- OCR Processing Overlay (700ms) -->
+    <div id="ocr-overlay" class="hidden fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl border border-[#E2E8F0] text-center">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+          <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-[#0F172A] text-sm mb-1">Memindai Label Gizi & Komposisi</h3>
+        <p id="ocr-step-text" class="text-[11px] text-[#475569] mb-3.5">Mendeteksi satuan (mL/g) & angka sajian...</p>
+        <div class="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+          <div id="ocr-progress-bar" class="h-full bg-[#0F766E] rounded-full transition-all duration-300" style="width: 30%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 max-w-[90%]">
+      <span class="w-2 h-2 rounded-full bg-[#14B8A6] shrink-0"></span>
+      <span id="toast-msg">Tersimpan</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER DATABASES (PROFILES, 27 HIDDEN INGREDIENTS, 6 PRESETS)
+    // =========================================================================
+
+    const PROFILES = {
+      P01: {
+        id: 'P01',
+        name: 'Sehat / Preventif',
+        shortLabel: 'P01: Sehat',
+        meds: 'Pencegahan PTM umum (Permenkes No. 30/2013)',
+        sugarLimit: 50,
+        sodiumLimit: 2000,
+        sugarTrigger: 25,
+        sodiumTrigger: 1000,
+        supportsDiuretic: false
+      },
+      P02: {
+        id: 'P02',
+        name: 'Hipertensi',
+        shortLabel: 'P02: Hipertensi',
+        meds: 'Amlodipin, Captopril, Candesartan, Furosemid, HCT',
+        sugarLimit: 50,
+        sodiumLimit: 1500,
+        sugarTrigger: 25,
+        sodiumTrigger: 300,
+        supportsDiuretic: true
+      },
+      P03: {
+        id: 'P03',
+        name: 'Diabetes Melitus',
+        shortLabel: 'P03: Diabetes',
+        meds: 'Metformin, Glimepirid, Sitagliptin, Insulin',
+        sugarLimit: 25,
+        sodiumLimit: 2000,
+        sugarTrigger: 10,
+        sodiumTrigger: 1000,
+        supportsDiuretic: false
+      },
+      P04: {
+        id: 'P04',
+        name: 'Komorbid (DM + Hipertensi)',
+        shortLabel: 'P04: Komorbid',
+        meds: 'Terapi Kombinasi Diabetes & Antihipertensi',
+        sugarLimit: 25,
+        sodiumLimit: 1500,
+        sugarTrigger: 10,
+        sodiumTrigger: 300,
+        supportsDiuretic: true
+      }
+    };
+
+    const NUTRI_GRADE_META = {
+      A: { grade: 'A', label: 'Hijau Tua', color: '#15803D', bg: '#DCFCE7', border: '#86EFAC' },
+      B: { grade: 'B', label: 'Hijau Muda', color: '#65A30D', bg: '#ECFCCB', border: '#BEF264' },
+      C: { grade: 'C', label: 'Kuning', color: '#D97706', bg: '#FEF3C7', border: '#FDE047' },
+      D: { grade: 'D', label: 'Merah', color: '#DC2626', bg: '#FEE2E2', border: '#FCA5A5' }
+    };
+
+    const GRADE_RANK = { A: 1, B: 2, C: 3, D: 4 };
+    const RANK_TO_GRADE = { 1: 'A', 2: 'B', 3: 'C', 4: 'D' };
+
+    // Complete 27-Entry Hidden Ingredients Dictionary (Kamus OCR)
+    const HIDDEN_INGREDIENTS_DB = [
+      // Gula Kalori (11)
+      { id: 'h1', name: 'Sukrosa', synonyms: ['Sucrose', 'Sugar'], category: 'Gula Kalori', code: 'Gula Sederhana', note: 'Sumber gula sederhana cepat serap', matchTerms: ['sukrosa', 'sucrose', 'sugar'] },
+      { id: 'h2', name: 'Dekstrosa', synonyms: ['Dextrose'], category: 'Gula Kalori', code: 'IG Tinggi', note: 'Memicu lonjakan glukosa darah cepat', matchTerms: ['dekstrosa', 'dextrose'] },
+      { id: 'h3', name: 'Maltodekstrin', synonyms: ['Maltodextrin'], category: 'Gula Kalori', code: 'IG Sangat Tinggi', note: 'Menaikkan gula darah lebih cepat dari gula pasir', isDmTrigger: true, matchTerms: ['maltodekstrin', 'maltodextrin'] },
+      { id: 'h4', name: 'Sirup jagung tinggi fruktosa', synonyms: ['High Fructose Corn Syrup', 'HFCS'], category: 'Gula Kalori', code: 'Fruktosa Tinggi', note: 'Memicu resistensi insulin & trigliserida', isDmTrigger: true, matchTerms: ['sirup jagung tinggi fruktosa', 'high fructose corn syrup', 'hfcs'] },
+      { id: 'h5', name: 'Glukosa / Sirup glukosa', synonyms: ['Glucose', 'Glucose syrup'], category: 'Gula Kalori', code: 'IG Tinggi', note: 'Meningkatkan glukosa darah sesaat setelah makan', matchTerms: ['sirup glukosa', 'glukosa', 'glucose syrup', 'glucose'] },
+      { id: 'h6', name: 'Fruktosa', synonyms: ['Fructose'], category: 'Gula Kalori', code: 'Monosakarida', note: 'Dimetabolisme di hati', matchTerms: ['fruktosa', 'fructose'] },
+      { id: 'h7', name: 'Maltosa', synonyms: ['Maltose'], category: 'Gula Kalori', code: 'Disakarida', note: 'Menambah beban gula harian', matchTerms: ['maltosa', 'maltose'] },
+      { id: 'h8', name: 'Laktosa', synonyms: ['Lactose'], category: 'Gula Kalori', code: 'Gula Susu', note: 'Perlu diperhatikan pada sensitivitas susu', matchTerms: ['laktosa', 'lactose'] },
+      { id: 'h9', name: 'Gula invert', synonyms: ['Invert sugar'], category: 'Gula Kalori', code: 'Gula Cair', note: 'Pemanis cair pada minuman & biskuit', matchTerms: ['gula invert', 'invert sugar'] },
+      { id: 'h10', name: 'Karamel', synonyms: ['Caramel'], category: 'Gula Kalori', code: 'Pewarna / Pemanis', note: 'Mengandung gula terkaramelisasi', matchTerms: ['karamel', 'caramel'] },
+      { id: 'h11', name: 'Sari tebu evaporasi', synonyms: ['Evaporated cane juice'], category: 'Gula Kalori', code: 'Gula Alami', note: 'Tetap dihitung sebagai gula sederhana', matchTerms: ['sari tebu evaporasi', 'evaporated cane juice'] },
+
+      // Pemanis Buatan (5)
+      { id: 'h12', name: 'Aspartam', synonyms: ['Aspartame'], category: 'Pemanis Buatan', code: 'E951', note: 'Gugurkan Grade A/B; hindari pada PKU', matchTerms: ['aspartam', 'aspartame', 'e951'] },
+      { id: 'h13', name: 'Asesulfam-K', synonyms: ['Acesulfame potassium', 'Ace-K'], category: 'Pemanis Buatan', code: 'E950', note: 'Gugurkan Grade A/B', matchTerms: ['asesulfam-k', 'asesulfam k', 'acesulfame potassium', 'acesulfame-k', 'ace-k', 'e950'] },
+      { id: 'h14', name: 'Sukralosa', synonyms: ['Sucralose'], category: 'Pemanis Buatan', code: 'E955', note: 'Gugurkan Grade A/B', matchTerms: ['sukralosa', 'sucralose', 'e955'] },
+      { id: 'h15', name: 'Sakarin', synonyms: ['Saccharin'], category: 'Pemanis Buatan', code: 'E954', note: 'Gugurkan Grade A/B', matchTerms: ['sakarin', 'saccharin', 'e954'] },
+      { id: 'h16', name: 'Siklamat', synonyms: ['Cyclamate'], category: 'Pemanis Buatan', code: 'E952', note: 'Gugurkan Grade A/B', matchTerms: ['siklamat', 'cyclamate', 'e952'] },
+
+      // Pemanis Alami (2)
+      { id: 'h17', name: 'Stevia / Glikosida steviol', synonyms: ['Steviol glycosides'], category: 'Pemanis Alami', code: 'E960', note: 'Diizinkan pada Grade B (nol kalori)', matchTerms: ['stevia', 'glikosida steviol', 'steviol glycosides', 'e960'] },
+      { id: 'h18', name: 'Sorbitol', synonyms: ['Sorbitol'], category: 'Pemanis Alami', code: 'Poliol (E420)', note: 'Diizinkan pada Grade B; berlebih memicu kembung', matchTerms: ['sorbitol', 'e420'] },
+
+      // Natrium (9)
+      { id: 'h19', name: 'Mononatrium glutamat', synonyms: ['Monosodium glutamate', 'MSG'], category: 'Natrium', code: 'Penguat Rasa', note: 'Sumber garam tersembunyi pada camilan/mi', matchTerms: ['mononatrium glutamat', 'monosodium glutamate', 'msg'] },
+      { id: 'h20', name: 'Dinatrium inosinat', synonyms: ['Disodium inosinate'], category: 'Natrium', code: 'Penguat Rasa', note: 'Menambah beban natrium total kemasan', matchTerms: ['dinatrium inosinat', 'disodium inosinate'] },
+      { id: 'h21', name: 'Dinatrium guanilat', synonyms: ['Disodium guanylate'], category: 'Natrium', code: 'Penguat Rasa', note: 'Menambah beban natrium total kemasan', matchTerms: ['dinatrium guanilat', 'disodium guanylate'] },
+      { id: 'h22', name: 'Natrium benzoat', synonyms: ['Sodium benzoate'], category: 'Natrium', code: 'Pengawet (E211)', note: 'Umum pada minuman kemasan & saus', matchTerms: ['natrium benzoat', 'sodium benzoate', 'e211'] },
+      { id: 'h23', name: 'Natrium bikarbonat', synonyms: ['Sodium bicarbonate', 'Baking soda'], category: 'Natrium', code: 'Pengembang', note: 'Sumber garam tersembunyi pada biskuit/roti', matchTerms: ['natrium bikarbonat', 'sodium bicarbonate', 'baking soda'] },
+      { id: 'h24', name: 'Natrium klorida', synonyms: ['Sodium chloride'], category: 'Natrium', code: 'Garam Dapur', note: 'Meningkatkan retensi cairan & tekanan darah', matchTerms: ['natrium klorida', 'sodium chloride'] },
+      { id: 'h25', name: 'Natrium nitrit / nitrat', synonyms: ['Sodium nitrite', 'Sodium nitrate'], category: 'Natrium', code: 'Pengawet Daging', note: 'Umum pada sosis, kornet, dan daging olahan', matchTerms: ['natrium nitrit', 'natrium nitrat', 'sodium nitrite', 'sodium nitrate'] },
+      { id: 'h26', name: 'Trinatrium sitrat', synonyms: ['Trisodium citrate'], category: 'Natrium', code: 'Pengatur Keasaman', note: 'Umum pada minuman bersoda & produk susu', matchTerms: ['trinatrium sitrat', 'trisodium citrate'] },
+      { id: 'h27', name: 'Natrium metabisulfit', synonyms: ['Sodium metabisulfite'], category: 'Natrium', code: 'Pengawet (E223)', note: 'Pengawet pada makanan kering & buah olahan', matchTerms: ['natrium metabisulfit', 'sodium metabisulfite', 'e223'] }
+    ];
+
+    // 6 Realistic Indonesian Presets
+    const PRESET_PRODUCTS = [
+      {
+        id: 'teh-melati',
+        name: 'Teh Melati Botol 500 mL',
+        unit: 'mL',
+        servingSize: 250,
+        servings: 2,
+        energy: 90,
+        totalFat: 0,
+        satFat: 0,
+        sugar: 21,
+        sodium: 45,
+        ingredients: 'Air, Gula (Sukrosa), Ekstrak Daun Teh Melati (0,5%), Maltodekstrin, Pengatur Keasaman (Trinatrium Sitrat), Perisa Sintetik Melati.',
+        isPreset: true
+      },
+      {
+        id: 'teh-tawar',
+        name: 'Teh Tawar Kemasan 500 mL',
+        unit: 'mL',
+        servingSize: 250,
+        servings: 2,
+        energy: 0,
+        totalFat: 0,
+        satFat: 0,
+        sugar: 0,
+        sodium: 0,
+        ingredients: 'Air, Ekstrak Daun Teh Melati.',
+        isPreset: true
+      },
+      {
+        id: 'soda-zero',
+        name: 'Minuman Soda Zero Sugar 330 mL',
+        unit: 'mL',
+        servingSize: 330,
+        servings: 1,
+        energy: 0,
+        totalFat: 0,
+        satFat: 0,
+        sugar: 0,
+        sodium: 30,
+        ingredients: 'Air berkarbonasi, Pewarna Karamel, Pemanis Buatan (Aspartam, Asesulfam-K), Pengatur Keasaman (Trinatrium Sitrat).',
+        isPreset: true
+      },
+      {
+        id: 'mi-instan',
+        name: 'Mi Instan Goreng 85 g',
+        unit: 'g',
+        servingSize: 85,
+        servings: 1,
+        energy: 380,
+        totalFat: 14,
+        satFat: 7,
+        sugar: 6,
+        sodium: 1070,
+        ingredients: 'Tepung terigu, Minyak nabati, Natrium klorida, Sukrosa, Mononatrium glutamat, Dinatrium inosinat, Dinatrium guanilat, Karamel, Natrium bikarbonat.',
+        isPreset: true
+      },
+      {
+        id: 'keripik-bbq',
+        name: 'Keripik Kentang BBQ 120 g',
+        unit: 'g',
+        servingSize: 30,
+        servings: 4,
+        energy: 160,
+        totalFat: 10,
+        satFat: 4.5,
+        sugar: 3,
+        sodium: 190,
+        ingredients: 'Kentang, Minyak nabati, Maltodekstrin, Dekstrosa, Mononatrium glutamat, Natrium klorida.',
+        isPreset: true
+      },
+      {
+        id: 'biskuit-gandum',
+        name: 'Biskuit Gandum Rendah Gula 100 g',
+        unit: 'g',
+        servingSize: 25,
+        servings: 4,
+        energy: 110,
+        totalFat: 3.5,
+        satFat: 1.2,
+        sugar: 2,
+        sodium: 75,
+        ingredients: 'Tepung gandum utuh, Minyak nabati, Stevia, Natrium bikarbonat.',
+        isPreset: true
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+
+    const state = {
+      currentView: 'home', // 'home' | 'scan' | 'verify' | 'result' | 'compare' | 'dictionary'
+      profileId: 'P04',    // Default P04 (Komorbid DM + Hipertensi)
+      usesDiuretic: false,
+      products: [...PRESET_PRODUCTS],
+      dailyLog: [],        // [{ id, productId, name, portionLabel, sugar, sodium, time }]
+      activeProductId: 'teh-melati',
+      scanPresetId: 'teh-melati',
+      scanUploadedImg: null,
+      scanUploadedFile: null,
+      apiUrl: 'http://localhost:8000/api/scan-label',
+      apiStatus: 'offline', // 'offline' | 'checking' | 'online'
+      usePreprocessing: true,
+      apiConfigOpen: false,
+      verifyDraft: null,
+      verifyOcrMeta: null,
+      verifyFallbackNotice: false,
+      verifyRawTextOpen: false,
+      verifySodiumMode: 'mg', // 'mg' | 'salt'
+      verifySaltInput: 0,
+      compareA: 'teh-melati',
+      compareB: 'teh-tawar',
+      dictSearch: '',
+      dictCategory: 'Semua'
+    };
+
+    // =========================================================================
+    // 3. EXACT BPOM NUTRI-LEVEL & CLINICAL ENGINE
+    // =========================================================================
+
+    function roundBPOM1(val) {
+      return Math.round((Number(val) || 0) * 10) / 10;
+    }
+
+    function roundBPOMInt(val) {
+      return Math.round(Number(val) || 0);
+    }
+
+    function fmtNum(val) {
+      return Number(val).toLocaleString('id-ID');
+    }
+
+    function getProfile() {
+      return PROFILES[state.profileId];
+    }
+
+    function getProduct(id) {
+      return state.products.find(p => p.id === id) || state.products[0];
+    }
+
+    /**
+     * Scans ingredients text against all 27 Hidden Ingredients (case-insensitive)
+     */
+    function scanHiddenIngredients(text) {
+      if (!text) return [];
+      const lower = text.toLowerCase();
+      return HIDDEN_INGREDIENTS_DB.filter(item =>
+        item.matchTerms.some(term => {
+          // Use word-boundary-like check for short tokens like 'msg'
+          if (term.length <= 4) {
+            const re = new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`, 'i');
+            return re.test(lower);
+          }
+          return lower.includes(term);
+        })
+      );
+    }
+
+    /**
+     * Exact PerBPOM No. 10/2026 Nutri-Level Calculation + Clinical Evaluation
+     */
+    function analyzeProduct(product) {
+      const prof = getProfile();
+      const isDrink = product.unit === 'mL';
+      const servingSize = Math.max(1, Number(product.servingSize) || 100);
+      const servings = Math.max(0.5, Number(product.servings) || 1);
+
+      const sugarPerServing = roundBPOM1(product.sugar);
+      const sodiumPerServing = roundBPOMInt(product.sodium);
+      const energyPerServing = roundBPOMInt(product.energy);
+      const fatMetricPerServing = roundBPOM1(isDrink ? product.totalFat : product.satFat);
+
+      // 1. Total 1 Kemasan Utuh (Anti-Serving Size Trap)
+      const totalSugar = roundBPOM1(sugarPerServing * servings);
+      const totalSodium = roundBPOMInt(sodiumPerServing * servings);
+      const totalEnergy = roundBPOMInt(energyPerServing * servings);
+      const totalFatMetric = roundBPOM1(fatMetricPerServing * servings);
+      const saltEquiv = roundBPOM1(totalSodium / 400);
+      const sugarTsp = roundBPOM1(totalSugar / 4);
+
+      // 2. Normalisasi per 100 mL atau 100 g
+      const sugar100 = roundBPOM1((sugarPerServing / servingSize) * 100);
+      const sodium100 = roundBPOMInt((sodiumPerServing / servingSize) * 100);
+      const fat100 = roundBPOM1((fatMetricPerServing / servingSize) * 100);
+
+      // 3. Matriks Nutri-Level BPOM
+      let sugarGrade, sodiumGrade, fatGrade;
+      if (isDrink) {
+        // Minuman (per 100 mL)
+        sugarGrade = sugar100 <= 1 ? 'A' : sugar100 <= 5 ? 'B' : sugar100 <= 10 ? 'C' : 'D';
+        sodiumGrade = sodium100 <= 5 ? 'A' : sodium100 <= 120 ? 'B' : sodium100 <= 500 ? 'C' : 'D';
+        fatGrade = fat100 <= 0.7 ? 'A' : fat100 <= 1.2 ? 'B' : fat100 <= 2.8 ? 'C' : 'D';
+      } else {
+        // Makanan Padat (per 100 g)
+        sugarGrade = sugar100 <= 5 ? 'A' : sugar100 <= 15 ? 'B' : sugar100 <= 22.5 ? 'C' : 'D';
+        sodiumGrade = sodium100 <= 120 ? 'A' : sodium100 <= 400 ? 'B' : sodium100 <= 800 ? 'C' : 'D';
+        fatGrade = fat100 <= 1.5 ? 'A' : fat100 <= 4.0 ? 'B' : fat100 <= 10.0 ? 'C' : 'D';
+      }
+
+      // Worst-Case Rule
+      const worstRank = Math.max(GRADE_RANK[sugarGrade], GRADE_RANK[sodiumGrade], GRADE_RANK[fatGrade]);
+      const baseGrade = RANK_TO_GRADE[worstRank];
+
+      // 4. Hidden Ingredients & BTP Sweetener Rules
+      const detectedHidden = scanHiddenIngredients(product.ingredients);
+      const hasArtificialSweetener = detectedHidden.some(i => i.category === 'Pemanis Buatan');
+      const hasNaturalSweetener = detectedHidden.some(i => i.category === 'Pemanis Alami');
+      const hasDmHiddenTrigger = detectedHidden.some(i => i.isDmTrigger);
+
+      let finalGrade = baseGrade;
+      let btpNote = null;
+
+      if (hasArtificialSweetener && (finalGrade === 'A' || finalGrade === 'B')) {
+        finalGrade = 'C';
+        btpNote = 'Diturunkan ke Grade C: Terdeteksi Pemanis Buatan (tidak dapat memperoleh Grade A/B sesuai aturan Nutri-Level BPOM).';
+      } else if (isDrink && hasNaturalSweetener && finalGrade === 'A') {
+        finalGrade = 'B';
+        btpNote = 'Dibatasi maksimal Grade B: Minuman mengandung Pemanis Alami (Stevia/Sorbitol).';
+      }
+
+      // 5. % Batas Harian
+      const sugarPct = Math.round((totalSugar / prof.sugarLimit) * 100);
+      const sodiumPct = Math.round((totalSodium / prof.sodiumLimit) * 100);
+
+      // 6. Bank Kalimat Peringatan Klinis (Exact Layman Language)
+      const warnings = [];
+      const isP02OrP04 = (prof.id === 'P02' || prof.id === 'P04');
+      const isP03OrP04 = (prof.id === 'P03' || prof.id === 'P04');
+
+      // Kondisi 1
+      if (isP02OrP04 && totalSodium > 300) {
+        warnings.push({
+          id: 'K1',
+          severity: 'high',
+          title: 'Hati-hati Tinggi Garam (Profil Hipertensi)',
+          text: 'Hati-hati Tinggi Garam: Makanan/minuman ini mengandung garam (natrium) cukup tinggi. Garam berlebih membuat tubuh menahan lebih banyak air sehingga tekanan darah mudah naik dan kerja obat darah tinggi Anda jadi kurang maksimal.'
+        });
+      }
+
+      // Kondisi 2
+      if (isP02OrP04 && state.usesDiuretic && totalSodium > 300) {
+        warnings.push({
+          id: 'K2',
+          severity: 'high',
+          title: 'Perhatian Khusus Pengguna Obat Diuretik',
+          text: 'Perhatian untuk Pengguna Obat Diuretik: Garam yang terlalu tinggi berlawanan dengan cara kerja obat Anda yang bertugas membuang kelebihan air dari tubuh, serta bisa membuat ginjal bekerja lebih berat.'
+        });
+      }
+
+      // Kondisi 3
+      if (isP03OrP04 && (totalSugar > 10 || hasDmHiddenTrigger)) {
+        warnings.push({
+          id: 'K3',
+          severity: 'high',
+          title: 'Waspada Gula Darah Cepat Naik (Profil Diabetes)',
+          text: 'Waspada Gula Darah Cepat Naik: Produk ini mengandung gula tinggi (atau pemanis tersembunyi seperti maltodekstrin) yang sangat cepat diserap tubuh. Konsumsi satu kemasan penuh bisa membuat gula darah melonjak drastis dan mengganggu kontrol obat diabetes Anda.'
+        });
+      }
+
+      // Kondisi 4
+      if (finalGrade === 'D') {
+        warnings.push({
+          id: 'K4',
+          severity: 'high',
+          title: 'Peringatan Produk Grade D (Merah)',
+          text: 'Kandungan Gula/Garam Sangat Tinggi: Menghabiskan satu kemasan ini sudah mengambil porsi besar dari batas aman harian Anda. Sebaiknya dibagi dengan orang lain, diminum/dimakan setengahnya saja, atau pilih produk lain berlabel Hijau (Grade A/B).'
+        });
+      }
+
+      // P01 Preventative Fallback
+      if (prof.id === 'P01' && (totalSugar > 25 || totalSodium > 1000)) {
+        warnings.push({
+          id: 'P01_WARN',
+          severity: 'moderate',
+          title: 'Peringatan Preventif Gula / Garam',
+          text: `Satu kemasan utuh menyumbang ${sugarPct}% batas gula dan ${sodiumPct}% batas natrium harian Anda. Pertimbangkan membagi porsi atau mengimbangi asupan makanan lain hari ini.`
+        });
+      }
+
+      return {
+        isDrink,
+        unitLabel: isDrink ? '100 mL' : '100 g',
+        fatLabel: isDrink ? 'Lemak Total' : 'Lemak Jenuh',
+        servingSize,
+        servings,
+        sugarPerServing,
+        sodiumPerServing,
+        energyPerServing,
+        fatMetricPerServing,
+        totalSugar,
+        totalSodium,
+        totalEnergy,
+        totalFatMetric,
+        saltEquiv,
+        sugarTsp,
+        sugar100,
+        sodium100,
+        fat100,
+        sugarGrade,
+        sodiumGrade,
+        fatGrade,
+        baseGrade,
+        finalGrade,
+        gradeMeta: NUTRI_GRADE_META[finalGrade],
+        btpNote,
+        detectedHidden,
+        sugarPct,
+        sodiumPct,
+        warnings,
+        combinedPct: sugarPct + sodiumPct
+      };
+    }
+
+    /**
+     * Finds a healthier Grade A/B preset in the same unit category for Smart Swap
+     */
+    function findSmartSwap(product, analysis) {
+      if (analysis.finalGrade === 'A') return null;
+      const candidates = PRESET_PRODUCTS
+        .filter(p => p.id !== product.id && p.unit === product.unit)
+        .map(p => ({ product: p, analysis: analyzeProduct(p) }))
+        .filter(item => GRADE_RANK[item.analysis.finalGrade] < GRADE_RANK[analysis.finalGrade])
+        .sort((a, b) => GRADE_RANK[a.analysis.finalGrade] - GRADE_RANK[b.analysis.finalGrade]);
+
+      if (!candidates.length) return null;
+      const best = candidates[0];
+      return {
+        product: best.product,
+        analysis: best.analysis,
+        savedSugar: roundBPOM1(Math.max(0, analysis.totalSugar - best.analysis.totalSugar)),
+        savedSodium: roundBPOMInt(Math.max(0, analysis.totalSodium - best.analysis.totalSodium))
+      };
+    }
+
+    function getDailyTotals() {
+      const sugar = roundBPOM1(state.dailyLog.reduce((acc, item) => acc + item.sugar, 0));
+      const sodium = roundBPOMInt(state.dailyLog.reduce((acc, item) => acc + item.sodium, 0));
+      const prof = getProfile();
+      return {
+        sugar,
+        sodium,
+        sugarLeft: roundBPOM1(prof.sugarLimit - sugar),
+        sodiumLeft: roundBPOMInt(prof.sodiumLimit - sodium),
+        sugarPct: Math.round((sugar / prof.sugarLimit) * 100),
+        sodiumPct: Math.round((sodium / prof.sodiumLimit) * 100)
+      };
+    }
+
+    // =========================================================================
+    // 4. INTERACTIONS & STATE UPDATES
+    // =========================================================================
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function navigate(view) {
+      state.currentView = view;
+      render();
+      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openProfileModal() {
+      renderProfileModalContent();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function selectProfile(id) {
+      state.profileId = id;
+      if (!PROFILES[id].supportsDiuretic) {
+        state.usesDiuretic = false;
+      }
+      renderProfileModalContent();
+      render();
+      showToast(`Profil aktif: ${PROFILES[id].name}`);
+    }
+
+    function toggleDiuretic(checked) {
+      state.usesDiuretic = checked;
+      render();
+      showToast(checked ? 'Mode Obat Diuretik aktif' : 'Mode Obat Diuretik nonaktif');
+    }
+
+    function renderProfileModalContent() {
+      const listEl = document.getElementById('profile-modal-list');
+      listEl.innerHTML = Object.values(PROFILES).map(p => {
+        const active = state.profileId === p.id;
+        return `
+          <button onclick="selectProfile('${p.id}')" class="w-full text-left p-3.5 rounded-2xl border transition-all ${active ? 'bg-[#CCFBF1]/50 border-[#0F766E] ring-1 ring-[#0F766E]' : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-slate-300'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-display font-bold text-xs text-[#0F172A]">${p.id} — ${p.name}</div>
+              ${active ? '<span class="px-2 py-0.5 rounded-full bg-[#0F766E] text-white text-[10px] font-bold">Aktif</span>' : ''}
+            </div>
+            <div class="text-[11px] text-[#475569] mt-1">${p.meds}</div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[10px] font-semibold text-[#0F172A]">Gula ≤ ${p.sugarLimit} g/hari</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[10px] font-semibold text-[#0F172A]">Natrium ≤ ${fmtNum(p.sodiumLimit)} mg/hari</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const diureticBox = document.getElementById('diuretic-toggle-box');
+      const diureticCheck = document.getElementById('diuretic-checkbox');
+      if (PROFILES[state.profileId].supportsDiuretic) {
+        diureticBox.classList.remove('hidden');
+        diureticCheck.checked = state.usesDiuretic;
+      } else {
+        diureticBox.classList.add('hidden');
+      }
+    }
+
+    function openProductResult(id) {
+      state.activeProductId = id;
+      navigate('result');
+    }
+
+    function logToDailyTracker(productId, fraction) {
+      const prod = getProduct(productId);
+      const res = analyzeProduct(prod);
+      const sugar = roundBPOM1(res.totalSugar * fraction);
+      const sodium = roundBPOMInt(res.totalSodium * fraction);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      state.dailyLog.unshift({
+        id: 'log-' + Date.now(),
+        productId: prod.id,
+        name: prod.name,
+        portionLabel: fraction === 1 ? '1 kemasan utuh' : '½ kemasan',
+        sugar,
+        sodium,
+        time: timeStr
+      });
+      render();
+      showToast(`Dicatat: ${fraction === 1 ? '1 kemasan' : '½ kemasan'} (+${sugar}g gula, +${fmtNum(sodium)}mg Na)`);
+    }
+
+    function resetDailyLog() {
+      state.dailyLog = [];
+      render();
+      showToast('Catatan konsumsi hari ini direset');
+    }
+
+    function selectScanPreset(id) {
+      state.scanPresetId = id;
+      state.scanUploadedImg = null;
+      state.scanUploadedFile = null;
+      render();
+    }
+
+    function toggleApiConfig() {
+      state.apiConfigOpen = !state.apiConfigOpen;
+      render();
+    }
+
+    function updateApiUrl(val) {
+      state.apiUrl = val.trim();
+    }
+
+    function togglePreprocessing(checked) {
+      state.usePreprocessing = checked;
+      showToast(checked ? 'Preprocessing OpenCV (CLAHE) aktif' : 'Preprocessing OpenCV dimatikan (Raw Image)');
+    }
+
+    async function testBackendConnection() {
+      state.apiStatus = 'checking';
+      render();
+      try {
+        const healthUrl = state.apiUrl.replace(/\/api\/scan-label\/?$/, '/health');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch(healthUrl, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          state.apiStatus = 'online';
+          showToast('Terhubung ke Backend FastAPI + EasyOCR!');
+        } else {
+          state.apiStatus = 'offline';
+          showToast('Backend merespons error (' + res.status + ')');
+        }
+      } catch (err) {
+        state.apiStatus = 'offline';
+        showToast('Backend FastAPI lokal belum aktif di localhost:8000');
+      }
+      render();
+    }
+
+    function handleGalleryUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.scanUploadedFile = file;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.scanUploadedImg = ev.target.result;
+        render();
+        // Langsung kirim foto asli ke backend FastAPI (tidak menimpa dengan data dummy!)
+        processRealOCRWithFastAPI(file);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function processRealOCRWithFastAPI(file) {
+      const overlay = document.getElementById('ocr-overlay');
+      const stepText = document.getElementById('ocr-step-text');
+      const bar = document.getElementById('ocr-progress-bar');
+
+      overlay.classList.remove('hidden');
+      stepText.textContent = 'Mengirim foto ke Backend FastAPI + EasyOCR...';
+      bar.style.width = '40%';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('use_preprocessing', String(state.usePreprocessing));
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 25000);
+
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        bar.style.width = '90%';
+        stepText.textContent = 'Mengekstrak angka gizi & 27 Hidden Ingredients...';
+
+        const data = await res.json();
+        state.apiStatus = 'online';
+        state.verifyFallbackNotice = false;
+        state.verifyOcrMeta = data.ocrMeta || null;
+        state.verifyRawTextOpen = false;
+        state.verifyDraft = {
+          name: data.productName || file.name.replace(/\.[^/.]+$/, ''),
+          unit: data.unit === 'mL' ? 'mL' : 'g',
+          servingSize: data.servingSize ?? '',
+          servings: data.servingsPerPack ?? '',
+          energy: data.energyPerServing ?? '',
+          totalFat: data.fatPerServing ?? '',
+          satFat: data.satFatPerServing ?? '',
+          sugar: data.sugarPerServing ?? '',
+          sodium: data.sodiumPerServing ?? '',
+          ingredients: data.ingredientsText || ''
+        };
+        state.verifySodiumMode = 'mg';
+        state.verifySaltInput = data.sodiumPerServing ? roundBPOM1(data.sodiumPerServing / 400) : '';
+
+        overlay.classList.add('hidden');
+        showToast('Ekstraksi FastAPI + EasyOCR selesai!');
+        navigate('verify');
+      } catch (err) {
+        overlay.classList.add('hidden');
+        state.apiStatus = 'offline';
+        state.verifyOcrMeta = null;
+        state.verifyFallbackNotice = true;
+        // Tetap pertahankan foto asli pengguna dengan form kosong/editable (BUKAN data dummy Teh Melati)
+        state.verifyDraft = {
+          name: file.name.replace(/\.[^/.]+$/, ''),
+          unit: 'mL',
+          servingSize: '',
+          servings: '',
+          energy: '',
+          totalFat: '',
+          satFat: '',
+          sugar: '',
+          sodium: '',
+          ingredients: ''
+        };
+        state.verifySodiumMode = 'mg';
+        state.verifySaltInput = '';
+        showToast('Backend FastAPI offline — silakan isi angka sesuai foto Anda');
+        navigate('verify');
+      }
+    }
+
+    function startOCRSimulation(isManual = false) {
+      if (isManual) {
+        state.scanUploadedImg = null;
+        state.scanUploadedFile = null;
+        state.verifyOcrMeta = null;
+        state.verifyFallbackNotice = false;
+        state.verifyDraft = {
+          name: 'Produk Kemasan Baru',
+          unit: 'mL',
+          servingSize: 250,
+          servings: 1,
+          energy: 100,
+          totalFat: 0,
+          satFat: 0,
+          sugar: 15,
+          sodium: 50,
+          ingredients: 'Air, Sukrosa, Trinatrium sitrat'
+        };
+        state.verifySodiumMode = 'mg';
+        state.verifySaltInput = roundBPOM1(50 / 400);
+        navigate('verify');
+        return;
+      }
+
+      // Jika pengguna sudah memilih foto dari File Explorer, proses foto asli tersebut
+      if (state.scanUploadedFile) {
+        processRealOCRWithFastAPI(state.scanUploadedFile);
+        return;
+      }
+
+      const overlay = document.getElementById('ocr-overlay');
+      const stepText = document.getElementById('ocr-step-text');
+      const bar = document.getElementById('ocr-progress-bar');
+
+      overlay.classList.remove('hidden');
+      stepText.textContent = 'Mendeteksi satuan (mL/g) & angka sajian...';
+      bar.style.width = '35%';
+
+      setTimeout(() => {
+        stepText.textContent = 'Memindai 27 kata kunci Hidden Ingredients...';
+        bar.style.width = '85%';
+      }, 320);
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        const preset = getProduct(state.scanPresetId);
+        state.verifyOcrMeta = null;
+        state.verifyFallbackNotice = false;
+        state.verifyDraft = {
+          name: preset.name,
+          unit: preset.unit,
+          servingSize: preset.servingSize,
+          servings: preset.servings,
+          energy: preset.energy,
+          totalFat: preset.totalFat,
+          satFat: preset.satFat,
+          sugar: preset.sugar,
+          sodium: preset.sodium,
+          ingredients: preset.ingredients
+        };
+        state.verifySodiumMode = 'mg';
+        state.verifySaltInput = roundBPOM1(preset.sodium / 400);
+        navigate('verify');
+      }, 700);
+    }
+
+    function toggleRawOcrText() {
+      state.verifyRawTextOpen = !state.verifyRawTextOpen;
+      render();
+    }
+
+    function setVerifyUnit(unit) {
+      state.verifyDraft.unit = unit;
+      render();
+    }
+
+    function setVerifySodiumMode(mode) {
+      state.verifySodiumMode = mode;
+      if (mode === 'salt') {
+        state.verifySaltInput = roundBPOM1((Number(state.verifyDraft.sodium) || 0) / 400);
+      }
+      render();
+    }
+
+    function onVerifySaltChange(val) {
+      state.verifySaltInput = parseFloat(val) || 0;
+      const converted = roundBPOMInt(state.verifySaltInput * 400);
+      state.verifyDraft.sodium = converted;
+      const el = document.getElementById('salt-converted-preview');
+      if (el) el.textContent = `${fmtNum(converted)} mg Natrium`;
+    }
+
+    function submitVerifyForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const unit = state.verifyDraft.unit;
+      const sodiumVal = state.verifySodiumMode === 'salt'
+        ? roundBPOMInt((parseFloat(form.saltInput.value) || 0) * 400)
+        : roundBPOMInt(parseFloat(form.sodiumInput.value) || 0);
+
+      const newProduct = {
+        id: 'custom-' + Date.now(),
+        name: form.prodName.value.trim() || 'Produk Hasil Pindai',
+        unit,
+        servingSize: Math.max(1, parseFloat(form.servingSize.value) || 100),
+        servings: Math.max(0.5, parseFloat(form.servings.value) || 1),
+        energy: roundBPOMInt(form.energy.value),
+        totalFat: unit === 'mL' ? roundBPOM1(form.fatVal.value) : 0,
+        satFat: unit === 'g' ? roundBPOM1(form.fatVal.value) : 0,
+        sugar: roundBPOM1(form.sugar.value),
+        sodium: sodiumVal,
+        ingredients: form.ingredients.value.trim(),
+        isPreset: false
+      };
+
+      state.products.unshift(newProduct);
+      state.activeProductId = newProduct.id;
+      showToast('Nutri-Level BPOM & Analisis Klinis selesai');
+      navigate('result');
+    }
+
+    function openSmartSwapCompare(idA, idB) {
+      state.compareA = idA;
+      state.compareB = idB;
+      navigate('compare');
+    }
+
+    function updateCompareSlot(slot, id) {
+      if (slot === 'a') state.compareA = id;
+      else state.compareB = id;
+      render();
+    }
+
+    function setDictFilter(cat) {
+      state.dictCategory = cat;
+      render();
+    }
+
+    function onDictSearch(val) {
+      state.dictSearch = val;
+      const listEl = document.getElementById('dict-list-container');
+      if (listEl) listEl.innerHTML = renderDictionaryItems();
+    }
+
+    // =========================================================================
+    // 5. COMPONENT RENDERERS
+    // =========================================================================
+
+    function renderNutriBadge(grade, size = 'sm') {
+      const m = NUTRI_GRADE_META[grade];
+      if (size === 'lg') {
+        return `<span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-display font-extrabold text-lg shadow-sm" style="background:${m.color}; color:#FFFFFF;">${grade}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md font-display font-extrabold text-[11px]" style="background:${m.bg}; color:${m.color}; border:1px solid ${m.border};">Grade ${grade}</span>`;
+    }
+
+    function renderDailyTrackerCard(compact = false) {
+      const prof = getProfile();
+      const d = getDailyTotals();
+      const sugarOver = d.sugarLeft < 0;
+      const sodiumOver = d.sodiumLeft < 0;
+
+      return `
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-display font-bold text-sm text-[#0F172A]">Pelacak Kuota Harian</h2>
+              <p class="text-[11px] text-[#475569]">Batas ${prof.id}: Gula ≤ ${prof.sugarLimit} g • Natrium ≤ ${fmtNum(prof.sodiumLimit)} mg</p>
+            </div>
+            ${state.dailyLog.length > 0 && !compact ? `
+              <button onclick="resetDailyLog()" class="text-[11px] font-semibold text-[#DC2626] hover:underline">Reset</button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">
+            <!-- Sugar Quota -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-[#0F172A]">Gula: ${fmtNum(d.sugar)} / ${prof.sugarLimit} g</span>
+                <span class="font-bold ${sugarOver ? 'text-[#DC2626]' : 'text-[#0F766E]'}">
+                  ${sugarOver ? `Lebih ${fmtNum(Math.abs(d.sugarLeft))} g` : `Sisa ${fmtNum(d.sugarLeft)} g`}
+                </span>
+              </div>
+              <div class="w-full h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, d.sugarPct)}%; background:${sugarOver ? '#DC2626' : d.sugarPct > 75 ? '#D97706' : '#0F766E'};"></div>
+              </div>
+            </div>
+
+            <!-- Sodium Quota -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-[#0F172A]">Natrium: ${fmtNum(d.sodium)} / ${fmtNum(prof.sodiumLimit)} mg</span>
+                <span class="font-bold ${sodiumOver ? 'text-[#DC2626]' : 'text-[#0F766E]'}">
+                  ${sodiumOver ? `Lebih ${fmtNum(Math.abs(d.sodiumLeft))} mg` : `Sisa ${fmtNum(d.sodiumLeft)} mg`}
+                </span>
+              </div>
+              <div class="w-full h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, d.sodiumPct)}%; background:${sodiumOver ? '#DC2626' : d.sodiumPct > 75 ? '#D97706' : '#0F766E'};"></div>
+              </div>
+            </div>
+          </div>
+
+          ${!compact && state.dailyLog.length > 0 ? `
+            <div class="mt-3 pt-3 border-t border-[#E2E8F0] space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide text-[#475569]">Tercatat Hari Ini (${state.dailyLog.length})</div>
+              ${state.dailyLog.map(item => `
+                <div class="flex items-center justify-between text-[11px] bg-[#F8FAFC] px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
+                  <div class="truncate pr-2">
+                    <span class="font-semibold text-[#0F172A]">${item.name}</span>
+                    <span class="text-[#475569]"> (${item.portionLabel})</span>
+                  </div>
+                  <span class="shrink-0 font-semibold text-[#0F766E]">+${item.sugar}g / +${fmtNum(item.sodium)}mg</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const prof = getProfile();
+      return `
+        <div class="view-enter p-4 space-y-4">
+          <!-- Active Clinical Profile Banner -->
+          <div onclick="openProfileModal()" class="bg-[#0F766E] text-white rounded-2xl p-4 shadow-md cursor-pointer active:scale-[0.99] transition-transform">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Profil Klinis Aktif</div>
+                <div class="font-display font-extrabold text-base mt-0.5">${prof.id} — ${prof.name}</div>
+                <div class="text-[11px] text-teal-100 mt-0.5">${prof.meds}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">Ubah</span>
+            </div>
+            ${state.usesDiuretic ? `
+              <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-100 text-[10px] font-semibold">
+                <span>●</span> Obat Diuretik Aktif (Furosemid / HCT)
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Daily Tracker -->
+          ${renderDailyTrackerCard(false)}
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="navigate('scan')" class="bg-white hover:border-[#0F766E] border border-[#E2E8F0] rounded-2xl p-3.5 text-left shadow-sm transition-all active:scale-95">
+              <div class="w-9 h-9 rounded-xl bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center mb-2.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div class="font-display font-bold text-xs text-[#0F172A]">Pindai Label Gizi</div>
+              <div class="text-[11px] text-[#475569] mt-0.5">OCR + Nutri-Level BPOM</div>
+            </button>
+
+            <button onclick="navigate('compare')" class="bg-white hover:border-[#0F766E] border border-[#E2E8F0] rounded-2xl p-3.5 text-left shadow-sm transition-all active:scale-95">
+              <div class="w-9 h-9 rounded-xl bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center mb-2.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+              </div>
+              <div class="font-display font-bold text-xs text-[#0F172A]">Smart Swap</div>
+              <div class="text-[11px] text-[#475569] mt-0.5">Bandingkan 2 produk</div>
+            </button>
+          </div>
+
+          <!-- 6 Realistic Presets Quick Launch -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h2 class="font-display font-bold text-sm text-[#0F172A]">Simulasi Produk Kemasan Nyata</h2>
+                <p class="text-[11px] text-[#475569]">Ketuk produk untuk lihat analisis Nutri-Level & klinis</p>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${PRESET_PRODUCTS.map(p => {
+                const res = analyzeProduct(p);
+                return `
+                  <div onclick="openProductResult('${p.id}')" class="bg-white hover:border-[#0F766E]/60 border border-[#E2E8F0] rounded-2xl p-3.5 cursor-pointer transition-all active:scale-[0.99] shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-xs text-[#0F172A] truncate">${p.name}</div>
+                        <div class="text-[11px] text-[#475569] mt-0.5">
+                          ${p.servings} sajian • Total Gula <strong class="text-[#0F172A]">${res.totalSugar} g</strong> • Na <strong class="text-[#0F172A]">${fmtNum(res.totalSodium)} mg</strong>
+                        </div>
+                      </div>
+                      ${renderNutriBadge(res.finalGrade)}
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] font-medium text-[#475569]">
+                        ${res.isDrink ? 'Minuman (per 100 mL)' : 'Makanan Padat (per 100 g)'}
+                      </span>
+                      ${res.detectedHidden.length > 0 ? `
+                        <span class="px-2 py-0.5 rounded bg-[#FEF3C7] text-[#D97706] text-[10px] font-semibold">
+                          ${res.detectedHidden.length} Hidden Ingredients
+                        </span>
+                      ` : `
+                        <span class="px-2 py-0.5 rounded bg-[#DCFCE7] text-[#15803D] text-[10px] font-semibold">
+                          Bebas Hidden Ingredients
+                        </span>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderScan() {
+      const preset = getProduct(state.scanPresetId);
+      const isOnline = state.apiStatus === 'online';
+      const isChecking = state.apiStatus === 'checking';
+      return `
+        <div class="view-enter bg-[#0F172A] min-h-[calc(100vh-120px)] text-white flex flex-col">
+          <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+            <div>
+              <h2 class="font-display font-bold text-sm">Pemindai OCR Label Gizi</h2>
+              <p class="text-[11px] text-slate-300">Posisikan tabel Nilai Gizi & Komposisi dalam bingkai</p>
+            </div>
+            <button onclick="startOCRSimulation(true)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-teal-200">
+              Input Manual
+            </button>
+          </div>
+
+          <!-- Collapsible FastAPI Backend Connection Bar -->
+          <div class="px-4 pb-1">
+            <div class="rounded-xl bg-slate-800/90 border border-slate-700 overflow-hidden">
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <button onclick="toggleApiConfig()" class="flex items-center gap-2 text-left min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-400' : isChecking ? 'bg-amber-400 animate-pulse' : 'bg-slate-400'}"></span>
+                  <span class="text-[11px] font-semibold text-slate-200 truncate">
+                    Backend FastAPI: <strong class="${isOnline ? 'text-emerald-300' : 'text-slate-300'}">${isOnline ? 'Terhubung' : isChecking ? 'Mengecek...' : 'Offline'}</strong>
+                  </span>
+                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform ${state.apiConfigOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <button onclick="testBackendConnection()" class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-600/30 hover:bg-teal-600/50 border border-teal-500/40 text-teal-200 text-[10px] font-bold">
+                  Tes Koneksi
+                </button>
+              </div>
+              ${state.apiConfigOpen ? `
+                <div class="px-3 pb-3 pt-1 border-t border-slate-700/80 space-y-2.5">
+                  <div>
+                    <label class="block text-[10px] text-slate-400 mb-1">Endpoint FastAPI OCR</label>
+                    <input type="text" value="${state.apiUrl}" oninput="updateApiUrl(this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-teal-200 font-mono focus:outline-none focus:border-[#14B8A6]" />
+                  </div>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer">
+                    <span class="text-[11px] text-slate-200">Preprocessing OpenCV (CLAHE & Thresholding)</span>
+                    <input type="checkbox" ${state.usePreprocessing ? 'checked' : ''} onchange="togglePreprocessing(this.checked)" class="w-4 h-4 rounded accent-[#14B8A6]" />
+                  </label>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Scanner Frame -->
+          <div class="px-4 py-3 flex-1 flex flex-col justify-center">
+            <div class="relative rounded-2xl bg-slate-900 border border-slate-700 p-4 overflow-hidden flex items-center justify-center min-h-[270px]">
+              <!-- Crop Corners + Animated Beam -->
+              <div class="absolute inset-3.5 pointer-events-none z-20">
+                <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-[#14B8A6] rounded-tl-lg"></div>
+                <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-[#14B8A6] rounded-tr-lg"></div>
+                <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-[#14B8A6] rounded-bl-lg"></div>
+                <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-[#14B8A6] rounded-br-lg"></div>
+                <div class="animate-scan-laser absolute left-1 right-1 h-0.5 bg-[#14B8A6] shadow-[0_0_12px_3px_rgba(20,184,166,0.8)]"></div>
+              </div>
+
+              <!-- Preview Label or Uploaded Photo -->
+              <div class="relative z-10 w-full flex justify-center">
+                ${state.scanUploadedImg ? `
+                  <img src="${state.scanUploadedImg}" alt="Foto Label" class="max-h-[225px] rounded-lg object-contain border border-slate-600 shadow-lg" />
+                ` : `
+                  <div class="bg-white text-[#0F172A] p-3 rounded-lg border-2 border-[#0F172A] w-full max-w-[260px] shadow-xl text-left">
+                    <div class="border-b-4 border-[#0F172A] pb-1 mb-1">
+                      <div class="font-extrabold text-[11px] uppercase">INFORMASI NILAI GIZI</div>
+                      <div class="text-[10px] text-[#475569]">Takaran Saji: <strong>${preset.servingSize} ${preset.unit}</strong></div>
+                      <div class="text-[10px] font-bold text-[#0F766E] bg-[#CCFBF1] px-1.5 py-0.5 rounded inline-block mt-0.5">
+                        ${preset.servings} Sajian per Kemasan
+                      </div>
+                    </div>
+                    <div class="space-y-0.5 text-[10px]">
+                      <div class="flex justify-between"><span>Energi Total</span><span class="font-bold">${preset.energy} kkal</span></div>
+                      <div class="flex justify-between"><span>${preset.unit === 'mL' ? 'Lemak Total' : 'Lemak Jenuh'}</span><span class="font-bold">${preset.unit === 'mL' ? preset.totalFat : preset.satFat} g</span></div>
+                      <div class="flex justify-between bg-teal-50 px-1 -mx-1 rounded font-bold"><span>Gula</span><span class="text-[#0F766E]">${preset.sugar} g</span></div>
+                      <div class="flex justify-between bg-teal-50 px-1 -mx-1 rounded font-bold"><span>Natrium</span><span class="text-[#0F766E]">${preset.sodium} mg</span></div>
+                    </div>
+                    <div class="mt-1.5 pt-1 border-t border-slate-300 text-[9px] text-[#475569] line-clamp-2">
+                      <strong>Komposisi:</strong> ${preset.ingredients}
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- Preset Chips -->
+            <div class="mt-3.5">
+              <div class="text-[11px] text-slate-300 mb-1.5 font-medium">Pilih 6 sampel kemasan untuk simulasi OCR:</div>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${PRESET_PRODUCTS.map(p => {
+                  const active = !state.scanUploadedImg && state.scanPresetId === p.id;
+                  return `
+                    <button onclick="selectScanPreset('${p.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${active ? 'bg-[#14B8A6] text-[#0F172A] border-[#14B8A6]' : 'bg-slate-800 text-slate-200 border-slate-700'}">
+                      ${p.name.split(' 500')[0].split(' 330')[0].split(' 85')[0].split(' 120')[0].split(' 100')[0]}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Sheet -->
+          <div class="bg-white text-[#0F172A] rounded-t-3xl p-4 space-y-2.5 border-t border-[#E2E8F0]">
+            <button onclick="startOCRSimulation(false)" class="w-full py-3.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] active:scale-[0.99] text-white font-display font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10" />
+              </svg>
+              Pindai OCR & Verifikasi
+            </button>
+
+            <label class="w-full py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#CCFBF1]/50 border border-[#E2E8F0] text-[#0F766E] font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Unggah Foto Label dari Galeri
+              <input type="file" accept="image/*" onchange="handleGalleryUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVerify() {
+      const d = state.verifyDraft || PRESET_PRODUCTS[0];
+      const isDrink = d.unit === 'mL';
+      const meta = state.verifyOcrMeta;
+
+      return `
+        <div class="view-enter p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display font-bold text-base text-[#0F172A]">Verifikasi Cepat OCR</h2>
+              <p class="text-[11px] text-[#475569]">Human-in-the-Loop • Periksa sebelum kalkulasi BPOM</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full ${meta ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#CCFBF1] text-[#0F766E]'} text-[10px] font-bold">
+              ${meta ? `EasyOCR ${meta.avgConfidence}%` : state.verifyFallbackNotice ? 'Mode Manual' : 'Simulasi OCR'}
+            </span>
+          </div>
+
+          <!-- Offline FastAPI Fallback Notice Banner -->
+          ${state.verifyFallbackNotice ? `
+            <div class="p-3.5 rounded-2xl bg-[#FEF3C7] border border-amber-300 text-[#78350F] text-xs leading-relaxed">
+              <div class="font-display font-bold text-[#92400E] mb-0.5">Backend FastAPI Lokal (localhost:8000) Belum Aktif</div>
+              Jalankan <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-[10px]">uvicorn main:app --reload</code> di terminal agar foto otomatis terbaca EasyOCR, atau ketik angka langsung sambil melihat foto kemasan Anda di bawah.
+            </div>
+          ` : ''}
+
+          <!-- Pinned Real Uploaded Photo Preview -->
+          ${state.scanUploadedImg ? `
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 shadow-sm">
+              <div class="text-[10px] font-bold uppercase tracking-wide text-[#0F766E] mb-2">Foto Label Kemasan Anda</div>
+              <img src="${state.scanUploadedImg}" alt="Foto Label Kemasan" class="w-full max-h-[210px] object-contain rounded-xl bg-slate-900/5 border border-[#E2E8F0]" />
+            </div>
+          ` : ''}
+
+          <!-- Real FastAPI OCR Metadata Card -->
+          ${meta ? `
+            <div class="bg-white border border-teal-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-[#0F766E]">${meta.engine}</span>
+                <span class="font-semibold text-[#475569]">${meta.processingTimeMs} ms • OpenCV: <strong>${meta.preprocessing ? 'ON' : 'OFF'}</strong></span>
+              </div>
+              <button type="button" onclick="toggleRawOcrText()" class="text-[11px] font-semibold text-[#0F766E] hover:underline flex items-center gap-1">
+                ${state.verifyRawTextOpen ? 'Sembunyikan Teks Mentah OCR ▲' : 'Lihat Teks Mentah OCR ▼'}
+              </button>
+              ${state.verifyRawTextOpen ? `
+                <pre class="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] text-[#475569] whitespace-pre-wrap font-mono max-h-32 overflow-y-auto">${meta.rawText || '(Tidak ada teks terbaca)'}</pre>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <form onsubmit="submitVerifyForm(event)" class="space-y-3.5">
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3 shadow-sm">
+              <div>
+                <label class="block text-xs font-semibold text-[#0F172A] mb-1">Nama Produk</label>
+                <input name="prodName" type="text" required value="${d.name}" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-[#0F766E]" />
+              </div>
+
+              <!-- Unit Toggle (mL vs g) -->
+              <div>
+                <label class="block text-xs font-semibold text-[#0F172A] mb-1">Kategori / Satuan Takaran Saji</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="setVerifyUnit('mL')" class="py-2 rounded-xl text-xs font-bold border transition-all ${isDrink ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'}">
+                    mL (Minuman)
+                  </button>
+                  <button type="button" onclick="setVerifyUnit('g')" class="py-2 rounded-xl text-xs font-bold border transition-all ${!isDrink ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'}">
+                    g (Makanan Padat)
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#0F172A] mb-1">Takaran Saji (${d.unit})</label>
+                  <input name="servingSize" type="number" step="0.1" min="1" required value="${d.servingSize}" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#0F172A] mb-1">Jumlah Sajian / Kemasan</label>
+                  <input name="servings" type="number" step="0.5" min="0.5" required value="${d.servings}" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F766E] focus:outline-none focus:border-[#0F766E]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#0F172A] mb-1">Energi (kkal)</label>
+                  <input name="energy" type="number" step="1" min="0" required value="${d.energy}" class="w-full px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#0F172A] mb-1">Gula (g)</label>
+                  <input name="sugar" type="number" step="0.1" min="0" required value="${d.sugar}" class="w-full px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#0F172A] mb-1">${isDrink ? 'Lemak Total (g)' : 'Lemak Jenuh (g)'}</label>
+                  <input name="fatVal" type="number" step="0.1" min="0" required value="${isDrink ? d.totalFat : d.satFat}" class="w-full px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                </div>
+              </div>
+
+              <!-- Natrium vs Garam (Salt) Input Toggle -->
+              <div class="pt-1">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-semibold text-[#0F172A]">Input Natrium / Garam per Sajian</label>
+                  <div class="inline-flex rounded-lg bg-[#F1F5F9] p-0.5 border border-[#E2E8F0]">
+                    <button type="button" onclick="setVerifySodiumMode('mg')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${state.verifySodiumMode === 'mg' ? 'bg-white text-[#0F766E] shadow-sm' : 'text-[#475569]'}">Natrium (mg)</button>
+                    <button type="button" onclick="setVerifySodiumMode('salt')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${state.verifySodiumMode === 'salt' ? 'bg-white text-[#0F766E] shadow-sm' : 'text-[#475569]'}">Garam (g)</button>
+                  </div>
+                </div>
+                ${state.verifySodiumMode === 'mg' ? `
+                  <input name="sodiumInput" type="number" step="1" min="0" required value="${d.sodium}" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                ` : `
+                  <div class="space-y-1.5">
+                    <input name="saltInput" type="number" step="0.05" min="0" required value="${state.verifySaltInput}" oninput="onVerifySaltChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+                    <div class="text-[11px] bg-[#CCFBF1]/50 text-[#0F766E] px-3 py-1.5 rounded-lg font-medium flex justify-between">
+                      <span>Konversi otomatis (Garam × 400):</span>
+                      <strong id="salt-converted-preview">${fmtNum(roundBPOMInt(state.verifySaltInput * 400))} mg Natrium</strong>
+                    </div>
+                  </div>
+                `}
+              </div>
+
+              <!-- Komposisi Textarea -->
+              <div>
+                <label class="block text-xs font-semibold text-[#0F172A] mb-1">Daftar Komposisi (Deteksi 27 Hidden Ingredients)</label>
+                <textarea name="ingredients" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#0F766E]">${d.ingredients}</textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] active:scale-[0.99] text-white font-display font-bold text-sm shadow-md transition-all">
+              Hitung Analisis & Nutri-Level BPOM
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const prod = getProduct(state.activeProductId);
+      const res = analyzeProduct(prod);
+      const prof = getProfile();
+      const swap = findSmartSwap(prod, res);
+
+      return `
+        <div class="view-enter p-4 space-y-4">
+          <!-- Product Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">${res.isDrink ? 'Kategori Minuman' : 'Kategori Makanan Padat'}</span>
+              <h2 class="font-display font-extrabold text-lg text-[#0F172A] leading-tight mt-0.5">${prod.name}</h2>
+              <p class="text-[11px] text-[#475569] mt-0.5">Takaran saji ${res.servingSize} ${prod.unit} • <strong>${res.servings} Sajian per Kemasan</strong></p>
+            </div>
+            <button onclick="navigate('scan')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#475569]">Pindai Lagi</button>
+          </div>
+
+          <!-- 1. NUTRI-LEVEL BPOM STRIP -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wide text-[#475569]">Nutri-Level BPOM (PerBPOM 10/2026)</div>
+                <div class="font-display font-extrabold text-sm mt-0.5" style="color:${res.gradeMeta.color};">
+                  GRADE ${res.finalGrade} (${res.gradeMeta.label.toUpperCase()})
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">Per ${res.unitLabel}</span>
+            </div>
+
+            <!-- A | B | C | D Visual Strip -->
+            <div class="grid grid-cols-4 gap-2 items-center my-2">
+              ${['A', 'B', 'C', 'D'].map(g => {
+                const m = NUTRI_GRADE_META[g];
+                const active = res.finalGrade === g;
+                return `
+                  <div class="rounded-xl text-center transition-all ${active ? 'py-2.5 shadow-md scale-105 ring-2 ring-offset-1' : 'py-1.5 opacity-45'}"
+                       style="background:${active ? m.color : m.bg}; color:${active ? '#FFFFFF' : m.color}; ${active ? `ring-color:${m.color};` : ''}">
+                    <div class="font-display font-extrabold ${active ? 'text-xl' : 'text-sm'} leading-none">${g}</div>
+                    ${active ? `<div class="text-[9px] font-bold uppercase mt-1">${m.label}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Worst-Case Rule Breakdown -->
+            <div class="mt-3 pt-3 border-t border-[#E2E8F0] grid grid-cols-3 gap-2 text-center">
+              <div class="bg-[#F8FAFC] rounded-xl p-2 border border-[#E2E8F0]">
+                <div class="text-[10px] text-[#475569]">Gula / ${res.unitLabel}</div>
+                <div class="text-xs font-bold text-[#0F172A] mt-0.5">${fmtNum(res.sugar100)} g</div>
+                <div class="mt-1">${renderNutriBadge(res.sugarGrade)}</div>
+              </div>
+              <div class="bg-[#F8FAFC] rounded-xl p-2 border border-[#E2E8F0]">
+                <div class="text-[10px] text-[#475569]">Natrium / ${res.unitLabel}</div>
+                <div class="text-xs font-bold text-[#0F172A] mt-0.5">${fmtNum(res.sodium100)} mg</div>
+                <div class="mt-1">${renderNutriBadge(res.sodiumGrade)}</div>
+              </div>
+              <div class="bg-[#F8FAFC] rounded-xl p-2 border border-[#E2E8F0]">
+                <div class="text-[10px] text-[#475569]">${res.fatLabel}</div>
+                <div class="text-xs font-bold text-[#0F172A] mt-0.5">${fmtNum(res.fat100)} g</div>
+                <div class="mt-1">${renderNutriBadge(res.fatGrade)}</div>
+              </div>
+            </div>
+
+            <div class="mt-2.5 text-[11px] text-[#475569] bg-[#F8FAFC] px-3 py-2 rounded-xl border border-[#E2E8F0]">
+              <strong>Worst-Case Rule:</strong> Nilai terburuk adalah <strong>Grade ${res.baseGrade}</strong>.
+              ${res.btpNote ? `<div class="mt-1 text-[#D97706] font-semibold">⚠ ${res.btpNote}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- 2. ANTI-SERVING SIZE TRAP CONTRAST CARD -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-sm text-[#0F172A]">Anti-Serving Size Trap</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]">${prof.shortLabel}</span>
+            </div>
+
+            <!-- Per Sajian vs 1 Kemasan Utuh -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div class="text-[10px] font-bold uppercase text-[#475569]">Tertulis di Label</div>
+                <div class="text-[11px] text-[#475569] mb-1.5">Per 1 Takaran Saji</div>
+                <div class="text-xs font-semibold text-[#0F172A]">Gula: ${fmtNum(res.sugarPerServing)} g</div>
+                <div class="text-xs font-semibold text-[#0F172A]">Natrium: ${fmtNum(res.sodiumPerServing)} mg</div>
+                <div class="text-[11px] text-[#475569]">Energi: ${fmtNum(res.energyPerServing)} kkal</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#CCFBF1]/45 border border-teal-200">
+                <div class="text-[10px] font-bold uppercase text-[#0F766E]">Konsumsi Nyata</div>
+                <div class="text-[11px] text-[#0F766E] mb-1.5">1 Kemasan Utuh (${res.servings}×)</div>
+                <div class="text-xs font-extrabold text-[#0F172A]">Gula: ${fmtNum(res.totalSugar)} g <span class="font-normal text-[#475569]">(≈${fmtNum(res.sugarTsp)} sdt)</span></div>
+                <div class="text-xs font-extrabold text-[#0F172A]">Natrium: ${fmtNum(res.totalSodium)} mg <span class="font-normal text-[#0F766E]">(≈${fmtNum(res.saltEquiv)}g garam)</span></div>
+                <div class="text-[11px] font-semibold text-[#0F172A]">Energi: ${fmtNum(res.totalEnergy)} kkal</div>
+              </div>
+            </div>
+
+            <!-- % Batas Harian Progress Bars -->
+            <div class="space-y-2.5 pt-1">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-bold text-[#0F172A]">Beban Gula Harian (${prof.id})</span>
+                  <span class="font-extrabold ${res.sugarPct > 100 ? 'text-[#DC2626]' : res.sugarPct > 50 ? 'text-[#D97706]' : 'text-[#15803D]'}">${res.sugarPct}% dari ${prof.sugarLimit} g</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${Math.min(100, res.sugarPct)}%; background:${res.sugarPct > 100 ? '#DC2626' : res.sugarPct > 50 ? '#D97706' : '#15803D'};"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-bold text-[#0F172A]">Beban Natrium Harian (${prof.id})</span>
+                  <span class="font-extrabold ${res.sodiumPct > 50 ? 'text-[#DC2626]' : res.sodiumPct > 20 ? 'text-[#D97706]' : 'text-[#15803D]'}">${res.sodiumPct}% dari ${fmtNum(prof.sodiumLimit)} mg</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${Math.min(100, res.sodiumPct)}%; background:${res.sodiumPct > 50 ? '#DC2626' : res.sodiumPct > 20 ? '#D97706' : '#15803D'};"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log to Daily Tracker Buttons -->
+            <div class="pt-2 border-t border-[#E2E8F0]">
+              <div class="text-[11px] font-semibold text-[#475569] mb-2">+ Catat ke Konsumsi Hari Ini:</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="logToDailyTracker('${prod.id}', 1)" class="py-2.5 px-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold transition-colors active:scale-95">
+                  + 1 Kemasan Utuh
+                </button>
+                <button onclick="logToDailyTracker('${prod.id}', 0.5)" class="py-2.5 px-3 rounded-xl bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] text-xs font-bold transition-colors active:scale-95">
+                  + ½ Kemasan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Daily Tracker Status -->
+          ${renderDailyTrackerCard(true)}
+
+          <!-- 3. CLINICAL WARNINGS (EXACT LAYMAN LANGUAGE) -->
+          <div class="space-y-2.5">
+            ${res.warnings.length > 0 ? res.warnings.map(w => `
+              <div class="rounded-2xl p-4 border shadow-sm ${w.severity === 'high' ? 'bg-[#FEE2E2]/70 border-red-200' : 'bg-[#FEF3C7]/70 border-amber-200'}">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <svg class="w-4 h-4 shrink-0 ${w.severity === 'high' ? 'text-[#DC2626]' : 'text-[#D97706]'}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span class="font-display font-bold text-xs ${w.severity === 'high' ? 'text-[#991B1B]' : 'text-[#92400E]'}">${w.title}</span>
+                </div>
+                <p class="text-xs leading-relaxed ${w.severity === 'high' ? 'text-[#7F1D1D]' : 'text-[#78350F]'}">${w.text}</p>
+              </div>
+            `).join('') : `
+              <div class="rounded-2xl p-4 bg-[#DCFCE7]/70 border border-green-200 shadow-sm flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <div class="font-display font-bold text-xs text-[#14532D]">Relatif Aman untuk Profil ${prof.id}</div>
+                  <p class="text-xs text-[#166534] mt-0.5 leading-relaxed">Tidak ada pemicu peringatan klinis yang terlampaui untuk profil ${prof.name}. Tetap perhatikan total konsumsi harian Anda.</p>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- 4. DETECTED HIDDEN INGREDIENTS -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="font-display font-bold text-sm text-[#0F172A]">Bahan Tersembunyi Terdeteksi (${res.detectedHidden.length})</h3>
+              <button onclick="navigate('dictionary')" class="text-[11px] font-semibold text-[#0F766E] hover:underline">Lihat Kamus</button>
+            </div>
+            ${res.detectedHidden.length > 0 ? `
+              <div class="space-y-2">
+                ${res.detectedHidden.map(h => {
+                  const catColor = h.category === 'Pemanis Buatan' ? 'bg-[#FEE2E2] text-[#DC2626]'
+                    : h.category === 'Gula Kalori' ? 'bg-[#FEF3C7] text-[#D97706]'
+                    : h.category === 'Pemanis Alami' ? 'bg-[#ECFCCB] text-[#65A30D]'
+                    : 'bg-[#E0F2FE] text-[#0369A1]';
+                  return `
+                    <div class="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-xs text-[#0F172A]">${h.name}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${catColor}">${h.category}</span>
+                      </div>
+                      <p class="text-[11px] text-[#475569] mt-1">${h.note} <span class="text-slate-400">(${h.code})</span></p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <p class="text-xs text-[#15803D] bg-[#DCFCE7]/50 p-3 rounded-xl font-medium">Tidak terdeteksi gula, pemanis buatan, atau natrium tersembunyi dari 27 kamus OCR.</p>
+            `}
+          </div>
+
+          <!-- 5. SMART SWAP RECOMMENDATION -->
+          ${swap ? `
+            <div class="bg-[#CCFBF1]/50 border border-teal-200 rounded-2xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E]">Saran Alternatif (Smart Swap)</span>
+                ${renderNutriBadge(swap.analysis.finalGrade)}
+              </div>
+              <div class="font-display font-bold text-sm text-[#0F172A]">${swap.product.name}</div>
+              <p class="text-xs text-[#475569] mt-1 leading-relaxed">
+                Beralih ke produk ini memangkas <strong class="text-[#0F766E]">-${fmtNum(swap.savedSugar)} g gula</strong> dan <strong class="text-[#0F766E]">-${fmtNum(swap.savedSodium)} mg natrium</strong> per kemasan utuh.
+              </p>
+              <button onclick="openSmartSwapCompare('${prod.id}', '${swap.product.id}')" class="mt-3 w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-display font-bold text-xs transition-colors">
+                Bandingkan Head-to-Head →
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- 6. PASAL 21 DISCLAIMER FOOTER -->
+          <div class="p-3 rounded-xl bg-slate-100 border border-[#E2E8F0] text-[10px] text-[#475569] leading-relaxed">
+            <strong>Catatan Regulasi (Pasal 21 PerBPOM No. 10/2026):</strong> Kandungan aktual gula, garam, dan lemak pada produk pangan olahan dapat bervariasi hingga batas toleransi uji laboratorium maksimal <strong>120%</strong> dari angka yang tercantum pada label.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCompare() {
+      const prodA = getProduct(state.compareA);
+      const prodB = getProduct(state.compareB);
+      const resA = analyzeProduct(prodA);
+      const resB = analyzeProduct(prodB);
+      const prof = getProfile();
+
+      // Determine lower-risk winner
+      let winner = null;
+      if (GRADE_RANK[resA.finalGrade] !== GRADE_RANK[resB.finalGrade]) {
+        winner = GRADE_RANK[resA.finalGrade] < GRADE_RANK[resB.finalGrade] ? 'A' : 'B';
+      } else if (resA.combinedPct !== resB.combinedPct) {
+        winner = resA.combinedPct < resB.combinedPct ? 'A' : 'B';
+      }
+
+      const diffSugar = roundBPOM1(Math.abs(resA.totalSugar - resB.totalSugar));
+      const diffSodium = roundBPOMInt(Math.abs(resA.totalSodium - resB.totalSodium));
+
+      const opts = (selId) => state.products.map(p =>
+        `<option value="${p.id}" ${p.id === selId ? 'selected' : ''}>${p.name}</option>`
+      ).join('');
+
+      return `
+        <div class="view-enter p-4 space-y-4">
+          <div>
+            <h2 class="font-display font-bold text-base text-[#0F172A]">Bandingkan Produk (Smart Swap)</h2>
+            <p class="text-[11px] text-[#475569]">Perbandingan 1 kemasan utuh & Nutri-Level • Profil ${prof.id}</p>
+          </div>
+
+          <!-- Selectors -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 shadow-sm">
+              <label class="block text-[10px] font-bold uppercase text-[#0F766E] mb-1">Produk A</label>
+              <select onchange="updateCompareSlot('a', this.value)" class="w-full text-xs font-semibold bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 focus:outline-none focus:border-[#0F766E]">
+                ${opts(prodA.id)}
+              </select>
+            </div>
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 shadow-sm">
+              <label class="block text-[10px] font-bold uppercase text-[#475569] mb-1">Produk B</label>
+              <select onchange="updateCompareSlot('b', this.value)" class="w-full text-xs font-semibold bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 focus:outline-none focus:border-[#0F766E]">
+                ${opts(prodB.id)}
+              </select>
+            </div>
+          </div>
+
+          <!-- Smart Swap Verdict Banner -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+            ${winner ? `
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold uppercase">Pilihan Lebih Rendah Risiko</span>
+                  <div class="font-display font-bold text-sm text-[#0F172A] mt-1">${winner === 'A' ? prodA.name : prodB.name}</div>
+                  <p class="text-[11px] text-[#475569] mt-1">
+                    Selisih penghematan Smart Swap: <strong class="text-[#0F766E]">${fmtNum(diffSugar)} g gula</strong> & <strong class="text-[#0F766E]">${fmtNum(diffSodium)} mg natrium</strong> per kemasan utuh.
+                  </p>
+                </div>
+              </div>
+            ` : `
+              <div class="text-center text-xs text-[#475569]">Kedua produk memiliki tingkat risiko yang setara. Pilih produk berbeda untuk melihat selisih Smart Swap.</div>
+            `}
+          </div>
+
+          <!-- Side-by-Side Comparison Table -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm text-center">
+            <!-- Nutri-Level -->
+            <div class="p-3.5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+              <div class="text-[10px] font-bold uppercase text-[#475569] mb-2">Nutri-Level BPOM</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center gap-1">
+                  ${renderNutriBadge(resA.finalGrade, 'lg')}
+                  <span class="text-[10px] text-[#475569]">Per ${resA.unitLabel}</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  ${renderNutriBadge(resB.finalGrade, 'lg')}
+                  <span class="text-[10px] text-[#475569]">Per ${resB.unitLabel}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Gula 1 Kemasan -->
+            <div class="p-3.5 border-b border-[#E2E8F0]">
+              <div class="text-[11px] font-bold text-[#0F172A] mb-2">Total Gula (1 Kemasan Utuh)</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="font-display font-extrabold text-base text-[#0F172A]">${fmtNum(resA.totalSugar)} g</div>
+                  <div class="text-[11px] font-bold ${resA.sugarPct > 100 ? 'text-[#DC2626]' : 'text-[#0F766E]'}">${resA.sugarPct}% batas ${prof.id}</div>
+                  <div class="text-[10px] text-[#475569]">${fmtNum(resA.sugar100)} g / ${resA.unitLabel}</div>
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-base text-[#0F172A]">${fmtNum(resB.totalSugar)} g</div>
+                  <div class="text-[11px] font-bold ${resB.sugarPct > 100 ? 'text-[#DC2626]' : 'text-[#0F766E]'}">${resB.sugarPct}% batas ${prof.id}</div>
+                  <div class="text-[10px] text-[#475569]">${fmtNum(resB.sugar100)} g / ${resB.unitLabel}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Natrium 1 Kemasan -->
+            <div class="p-3.5 border-b border-[#E2E8F0]">
+              <div class="text-[11px] font-bold text-[#0F172A] mb-2">Total Natrium (1 Kemasan Utuh)</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="font-display font-extrabold text-base text-[#0F172A]">${fmtNum(resA.totalSodium)} mg</div>
+                  <div class="text-[11px] font-bold ${resA.sodiumPct > 50 ? 'text-[#DC2626]' : 'text-[#0F766E]'}">${resA.sodiumPct}% batas ${prof.id}</div>
+                  <div class="text-[10px] text-[#475569]">${fmtNum(resA.sodium100)} mg / ${resA.unitLabel}</div>
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-base text-[#0F172A]">${fmtNum(resB.totalSodium)} mg</div>
+                  <div class="text-[11px] font-bold ${resB.sodiumPct > 50 ? 'text-[#DC2626]' : 'text-[#0F766E]'}">${resB.sodiumPct}% batas ${prof.id}</div>
+                  <div class="text-[10px] text-[#475569]">${fmtNum(resB.sodium100)} mg / ${resB.unitLabel}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Energi & Hidden Ingredients -->
+            <div class="p-3.5 bg-[#F8FAFC] grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="text-[#475569] text-[10px]">Energi: <strong class="text-[#0F172A]">${fmtNum(resA.totalEnergy)} kkal</strong></div>
+                <div class="text-[#475569] text-[10px] mt-0.5">Hidden Ingredients: <strong class="text-[#0F172A]">${resA.detectedHidden.length} bahan</strong></div>
+              </div>
+              <div>
+                <div class="text-[#475569] text-[10px]">Energi: <strong class="text-[#0F172A]">${fmtNum(resB.totalEnergy)} kkal</strong></div>
+                <div class="text-[#475569] text-[10px] mt-0.5">Hidden Ingredients: <strong class="text-[#0F172A]">${resB.detectedHidden.length} bahan</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDictionaryItems() {
+      const q = state.dictSearch.trim().toLowerCase();
+      const filtered = HIDDEN_INGREDIENTS_DB.filter(item => {
+        const matchCat = state.dictCategory === 'Semua' || item.category === state.dictCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q)
+          || item.synonyms.some(s => s.toLowerCase().includes(q))
+          || item.code.toLowerCase().includes(q)
+          || item.note.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        return `<div class="text-center py-8 text-xs text-[#475569]">Tidak ada bahan yang cocok dengan pencarian "${state.dictSearch}".</div>`;
+      }
+
+      return filtered.map(h => {
+        const catColor = h.category === 'Pemanis Buatan' ? 'bg-[#FEE2E2] text-[#DC2626]'
+          : h.category === 'Gula Kalori' ? 'bg-[#FEF3C7] text-[#D97706]'
+          : h.category === 'Pemanis Alami' ? 'bg-[#ECFCCB] text-[#65A30D]'
+          : 'bg-[#E0F2FE] text-[#0369A1]';
+        return `
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-display font-bold text-xs text-[#0F172A]">${h.name}</div>
+                <div class="text-[11px] text-[#0F766E] font-medium mt-0.5">${h.synonyms.join(', ')} • <span class="text-[#475569]">${h.code}</span></div>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${catColor}">${h.category}</span>
+            </div>
+            <p class="text-[11px] text-[#475569] mt-1.5 leading-relaxed">${h.note}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDictionary() {
+      const cats = ['Semua', 'Gula Kalori', 'Pemanis Buatan', 'Pemanis Alami', 'Natrium'];
+      return `
+        <div class="view-enter p-4 space-y-3.5">
+          <div>
+            <h2 class="font-display font-bold text-base text-[#0F172A]">Kamus 27 Hidden Ingredients</h2>
+            <p class="text-[11px] text-[#475569]">Basis data OCR gula, pemanis, & natrium tersembunyi</p>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" value="${state.dictSearch}" oninput="onDictSearch(this.value)" placeholder="Cari kata kunci (mis. Maltodekstrin, E951, MSG)..."
+              class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs focus:outline-none focus:border-[#0F766E]" />
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${cats.map(c => {
+              const active = state.dictCategory === c;
+              return `
+                <button onclick="setDictFilter('${c}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors ${active ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white text-[#475569] border-[#E2E8F0]'}">
+                  ${c}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- List -->
+          <div id="dict-list-container" class="space-y-2.5">
+            ${renderDictionaryItems()}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateChrome() {
+      document.getElementById('header-profile-label').textContent = getProfile().shortLabel;
+      const activeNav = (state.currentView === 'verify' || state.currentView === 'result') ? 'scan' : state.currentView;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const key = btn.getAttribute('data-nav');
+        if (key === activeNav) {
+          btn.classList.add('text-[#0F766E]', 'bg-[#CCFBF1]/50');
+          btn.classList.remove('text-[#475569]');
+        } else {
+          btn.classList.remove('text-[#0F766E]', 'bg-[#CCFBF1]/50');
+          btn.classList.add('text-[#475569]');
+        }
+      });
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      if (state.currentView === 'home') main.innerHTML = renderHome();
+      else if (state.currentView === 'scan') main.innerHTML = renderScan();
+      else if (state.currentView === 'verify') main.innerHTML = renderVerify();
+      else if (state.currentView === 'result') main.innerHTML = renderResult();
+      else if (state.currentView === 'compare') main.innerHTML = renderCompare();
+      else if (state.currentView === 'dictionary') main.innerHTML = renderDictionary();
+      updateChrome();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
