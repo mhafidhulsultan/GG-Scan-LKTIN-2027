@@ -391,7 +391,7 @@
       scanPresetId: 'teh-melati',
       scanUploadedImg: null,
       scanUploadedFile: null,
-      apiUrl: 'http://localhost:8000/api/scan-label',
+      apiUrl: 'http://127.0.0.1:8000/api/scan-label',
       apiStatus: 'offline', // 'offline' | 'checking' | 'online'
       usePreprocessing: true,
       apiConfigOpen: false,
@@ -816,7 +816,7 @@
         formData.append('use_preprocessing', String(state.usePreprocessing));
 
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 25000);
+        const timer = setTimeout(() => controller.abort(), 60000);
 
         const res = await fetch(state.apiUrl, {
           method: 'POST',
