@@ -735,12 +735,14 @@
         sodium,
         time: timeStr
       });
+      localStorage.setItem('ggscan_daily_log', JSON.stringify(state.dailyLog));
       render();
       showToast(`Dicatat: ${fraction === 1 ? '1 kemasan' : '½ kemasan'} (+${sugar}g gula, +${fmtNum(sodium)}mg Na)`);
     }
 
     function resetDailyLog() {
       state.dailyLog = [];
+      localStorage.removeItem('ggscan_daily_log');
       render();
       showToast('Catatan konsumsi hari ini direset');
     }
@@ -996,7 +998,7 @@
 
       state.products.unshift(newProduct);
       state.activeProductId = newProduct.id;
-      showToast('Nutri-Level BPOM & Analisis Klinis selesai');
+      logToDailyTracker(newProduct.id, 1); // otomatis akumulasi 1 kemasan utuh ke Pelacak Kuota Harian
       navigate('result');
     }
 
@@ -1898,6 +1900,10 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = localStorage.getItem('ggscan_daily_log');
+        if (saved) state.dailyLog = JSON.parse(saved);
+      } catch (e) {}
       render();
     });
   </script>
