@@ -14,6 +14,7 @@ import easyocr
 from rapidfuzz import fuzz
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 # ==============================================================================
 # 1. INISIALISASI FASTAPI & CORS
@@ -415,6 +416,11 @@ def parse_nutrition_rows(rows: List[str], full_raw_text: str) -> Dict[str, Any]:
 # ==============================================================================
 # 6. ENDPOINTS REST API
 # ==============================================================================
+@app.get("/")
+def serve_frontend():
+    return FileResponse("prototipe_aplikasi_gg_scan_clean_med_tech.html")
+
+
 @app.get("/health")
 def health_check() -> Dict[str, Any]:
     return {
